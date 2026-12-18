@@ -292,6 +292,8 @@ export const lintIgnorePatterns = [
   "apps/mobile/uniwind-types.d.ts",
   // These re-export nitrogen output, which exists only after a native prepare.
   "apps/mobile-nitro/Modules/**/*.nitro.ts",
+  // Workflow scripts run on the server with injected globals (`T3`, `Effect`), not as repo code.
+  "slide/workflows/**",
 ];
 
 // Registered always so a disable comment for intentional English counts as used.
