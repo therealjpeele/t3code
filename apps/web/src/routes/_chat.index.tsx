@@ -2,7 +2,7 @@ import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { deadlineAfter } from "@t3tools/client-runtime/clock";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
@@ -154,5 +154,11 @@ function DraftStartError({ onRetry }: { readonly onRetry: () => void }) {
 }
 
 export const Route = createFileRoute("/_chat/")({
+  beforeLoad: ({ context }) => {
+    // SLIDE opens on its visual home screen; conversations open from there.
+    if (context.authGateState.status === "authenticated") {
+      throw redirect({ to: "/home", replace: true });
+    }
+  },
   component: ChatIndexRouteView,
 });

@@ -23791,5 +23791,21 @@
         "other": [["count"], " workflow questions wait for you"]
       }
     ]
-  ]
+  ],
+  "c45458479459e3f9": "Chat",
+  "68c80924706e2cd3": "Adicione um projeto para começar a conversar.",
+  "bd50bb71eaaf25bb": [
+    "Sua mensagem abre como uma nova conversa em",
+    " ",
+    { "t": "strong", "i": 1, "c": { "i": 2, "v": "v" } },
+    ", pronta para enviar."
+  ],
+  "3a16e63273d7d383": "Projetos",
+  "72b81b76a3e063c0": "Nenhum projeto ainda.",
+  "74d237ab73571150": "Ocultar chat",
+  "239e02315a53e240": "Mensagem",
+  "d003d99f7c2e10f9": "Mensagem…",
+  "3c1b66a2c683daa3": "Enviar",
+  "7f3e5dff6c93e8de": "Mostrar chat",
+  "ca749b12449e9284": "Início"
 }

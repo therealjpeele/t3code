@@ -23890,5 +23890,21 @@
         "other": [["count"], " workflow questions wait for you"]
       }
     ]
-  ]
+  ],
+  "c45458479459e3f9": "Chat",
+  "68c80924706e2cd3": "Ajoutez un projet pour commencer à discuter.",
+  "bd50bb71eaaf25bb": [
+    "Votre message s’ouvre comme nouvelle conversation dans",
+    " ",
+    { "t": "strong", "i": 1, "c": { "i": 2, "v": "v" } },
+    ", prêt à être envoyé."
+  ],
+  "3a16e63273d7d383": "Projets",
+  "72b81b76a3e063c0": "Aucun projet pour l’instant.",
+  "74d237ab73571150": "Masquer le chat",
+  "239e02315a53e240": "Message",
+  "d003d99f7c2e10f9": "Message…",
+  "3c1b66a2c683daa3": "Envoyer",
+  "7f3e5dff6c93e8de": "Afficher le chat",
+  "ca749b12449e9284": "Accueil"
 }
