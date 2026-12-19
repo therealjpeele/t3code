@@ -71,7 +71,7 @@ case "${1:-}" in
     server workflow start slide-workspace \
       --input "{\"workspace\":$(WS="$workspace" node -p 'JSON.stringify(process.env.WS)')}" \
       --key "$(basename "$workspace")-$(date +%Y%m%d-%H%M%S)"
-    echo "Running. Review each stage in SLIDE: command palette, then Open workflows, then Needs you."
+    echo "Running. In SLIDE, anything that needs you shows in orange at the top of the side list."
     ;;
   *)
     sed -n '2,6p' "$0"
