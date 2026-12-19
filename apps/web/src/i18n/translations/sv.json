@@ -23615,5 +23615,21 @@
         "other": [["count"], " workflow questions wait for you"]
       }
     ]
-  ]
+  ],
+  "c45458479459e3f9": "Chatt",
+  "68c80924706e2cd3": "Lägg till ett projekt för att börja chatta.",
+  "bd50bb71eaaf25bb": [
+    "Ditt meddelande öppnas som en ny konversation i",
+    " ",
+    { "t": "strong", "i": 1, "c": { "i": 2, "v": "v" } },
+    ", redo att skickas."
+  ],
+  "3a16e63273d7d383": "Projekt",
+  "72b81b76a3e063c0": "Inga projekt än.",
+  "74d237ab73571150": "Dölj chatt",
+  "239e02315a53e240": "Meddelande",
+  "d003d99f7c2e10f9": "Meddelande…",
+  "3c1b66a2c683daa3": "Skicka",
+  "7f3e5dff6c93e8de": "Visa chatt",
+  "ca749b12449e9284": "Hem"
 }

@@ -23474,5 +23474,21 @@
         "other": [["count"], " workflow questions wait for you"]
       }
     ]
-  ]
+  ],
+  "c45458479459e3f9": "Chat",
+  "68c80924706e2cd3": "Add a project to start chatting.",
+  "bd50bb71eaaf25bb": [
+    "Your message opens as a new conversation in",
+    " ",
+    { "t": "strong", "i": 1, "c": { "i": 2, "v": "v" } },
+    ", ready to send."
+  ],
+  "3a16e63273d7d383": "Projects",
+  "72b81b76a3e063c0": "No projects yet.",
+  "74d237ab73571150": "Hide chat",
+  "239e02315a53e240": "Message",
+  "d003d99f7c2e10f9": "Message…",
+  "3c1b66a2c683daa3": "Send",
+  "7f3e5dff6c93e8de": "Show chat",
+  "ca749b12449e9284": "Home"
 }
