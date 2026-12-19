@@ -188,6 +188,8 @@ export default workflow(
           project: root,
           title: `${workspace.name}: ${stage.folder} (${stage.ai})`,
           model: { instanceId: stage.instanceId, model: stage.model },
+          // A stage only needs to write files, and some Claude setups refuse full access.
+          runtimeMode: "auto-accept-edits",
           brief: briefFor(root, stage.folder, previous, sentBack),
         });
         const output = yield* step(
