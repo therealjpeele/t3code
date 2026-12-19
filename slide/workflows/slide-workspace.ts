@@ -8,11 +8,14 @@ import * as NodePath from "node:path";
 const { workflow, step, agent, ask, stop, title } = T3;
 
 // Friendly names people write in models.md. Anything else is used as a provider instance id.
-const AIS: Record<string, { readonly instanceId: string; readonly model: string }> = {
-  claude: { instanceId: "claudeAgent", model: "claude-sonnet-5-5" },
-  codex: { instanceId: "codex", model: "gpt-6.3-astra" },
-  gemini: { instanceId: "antigravity", model: "antigravity-default" },
-  replay: { instanceId: "devReplay", model: "showcase" },
+const AIS: Record<
+  string,
+  { readonly label: string; readonly instanceId: string; readonly model: string }
+> = {
+  claude: { label: "Claude", instanceId: "claudeAgent", model: "claude-sonnet-5-5" },
+  codex: { label: "Codex", instanceId: "codex", model: "gpt-6.3-astra" },
+  gemini: { label: "Gemini", instanceId: "antigravity", model: "antigravity-default" },
+  replay: { label: "Replay (test AI)", instanceId: "devReplay", model: "showcase" },
 };
 
 const MAX_ATTEMPTS = 5;
@@ -32,6 +35,7 @@ for whoever comes next. This file is written by SLIDE; edit IDENTITY.md instead.
 const Stage = Schema.Struct({
   folder: Schema.String,
   ai: Schema.String,
+  label: Schema.String,
   instanceId: Schema.String,
   model: Schema.String,
 });
@@ -91,6 +95,7 @@ const loadWorkspace = (root: string) =>
         return {
           folder,
           ai: row.ai,
+          label: known?.label ?? row.ai,
           instanceId: known?.instanceId ?? row.ai,
           model: row.model ?? known?.model ?? "default",
         };
@@ -167,6 +172,56 @@ const briefFor = (
         ]),
   ].join("\n");
 
+type StageInfo = typeof Stage.Type;
+
+// The stage board: every stage, the AI that runs it, and where it stands.
+const stageBoard = (stages: ReadonlyArray<StageInfo>, current: number, now: string) =>
+  [
+    "| Stage | AI | Model | Status |",
+    "| --- | --- | --- | --- |",
+    ...stages.map((stage, index) => {
+      const status = index < current ? "✅ Approved" : index === current ? now : "Not started";
+      return `| ${stage.folder} | ${stage.label} | ${stage.model} | ${status} |`;
+    }),
+  ].join("\n");
+
+const reviewBody = (input: {
+  readonly stages: ReadonlyArray<StageInfo>;
+  readonly current: number;
+  readonly attempt: number;
+  readonly failure: string | undefined;
+  readonly summary: string;
+  readonly files: ReadonlyArray<string>;
+  readonly handoff: boolean;
+}) => {
+  const stage = input.stages[input.current]!;
+  const tries = input.attempt > 1 ? ` (try ${input.attempt})` : "";
+  return [
+    "### Stage board",
+    "",
+    stageBoard(
+      input.stages,
+      input.current,
+      input.failure === undefined ? `👀 Your review${tries}` : `⚠️ Did not finish${tries}`,
+    ),
+    "",
+    ...(input.failure === undefined
+      ? [`### What ${stage.label} says`, "", input.summary.trim() || "_It said nothing._", ""]
+      : [`### What went wrong`, "", input.failure, ""]),
+    "### Files in its output folder",
+    "",
+    ...(input.files.length === 0 ? ["_None._"] : input.files.map((file) => `- \`${file}\``)),
+    "",
+    ...(input.failure !== undefined || input.handoff
+      ? []
+      : [
+          "⚠️ It wrote no `handoff.md`, so the next stage gets no notes from it. You may want to send it back.",
+          "",
+        ]),
+    "To see how it worked, choose **Open run**, then **Transcript** on this stage.",
+  ].join("\n");
+};
+
 const Payload = Schema.Struct({ workspace: Schema.String });
 
 export default workflow(
@@ -180,13 +235,13 @@ export default workflow(
     yield* title(`Workspace: ${workspace.name}`);
 
     let previous: string | undefined;
-    for (const stage of workspace.stages) {
+    for (const [current, stage] of workspace.stages.entries()) {
       let sentBack: string | undefined;
       for (let attempt = 1; ; attempt++) {
         const name = `${stage.folder}/${attempt}`;
         const ran = yield* agent.try(`${name}/run`, {
           project: root,
-          title: `${workspace.name}: ${stage.folder} (${stage.ai})`,
+          title: `${workspace.name}: ${stage.folder} (${stage.label})`,
           model: { instanceId: stage.instanceId, model: stage.model },
           // A stage only needs to write files, and some Claude setups refuse full access.
           runtimeMode: "auto-accept-edits",
@@ -199,6 +254,15 @@ export default workflow(
         );
 
         const lastAttempt = attempt >= MAX_ATTEMPTS;
+        const body = reviewBody({
+          stages: workspace.stages,
+          current,
+          attempt,
+          failure: ran.outcome === "failed" ? ran.reason : undefined,
+          summary: ran.outcome === "failed" ? "" : String(ran.value),
+          files: output.files,
+          handoff: output.handoff,
+        });
         const stopChoice = {
           value: "Stop",
           description: "End the run here. The files stay as they are.",
@@ -207,7 +271,7 @@ export default workflow(
           ran.outcome === "failed"
             ? yield* ask(`${name}/gate`, {
                 kind: "gate",
-                title: `${stage.folder} (${stage.ai}) did not finish: ${ran.reason}`,
+                title: `Stage ${stage.folder} (${stage.label}) did not finish`,
                 choices: [
                   ...(lastAttempt
                     ? []
@@ -220,6 +284,7 @@ export default workflow(
                   stopChoice,
                 ],
                 data: {
+                  body,
                   stage: stage.folder,
                   ai: `${stage.ai} (${stage.model})`,
                   files: output.files,
@@ -227,9 +292,7 @@ export default workflow(
               })
             : yield* ask(`${name}/gate`, {
                 kind: "gate",
-                title:
-                  `Review ${stage.folder} (${stage.ai}): ${output.files.length} file(s)` +
-                  (output.handoff ? "" : ", no handoff.md"),
+                title: `Review stage ${stage.folder}, made by ${stage.label}`,
                 choices: [
                   {
                     value: "Approve",
@@ -248,6 +311,7 @@ export default workflow(
                   stopChoice,
                 ],
                 data: {
+                  body,
                   stage: stage.folder,
                   ai: `${stage.ai} (${stage.model})`,
                   summary: String(ran.value),

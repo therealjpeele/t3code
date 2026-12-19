@@ -38,8 +38,18 @@ slide/slide.sh new ~/Workspaces/my-idea     # copy the starter workspace
 slide/slide.sh run ~/Workspaces/my-idea     # run it
 ```
 
-To review a stage, open SLIDE in the browser, open the command palette (Cmd+K), choose
-**Open workflows**, then **Needs you**. Each stage offers:
+Anything that needs you shows at the top of SLIDE's side list, in orange:
+
+- **Needs approval** or **Needs your input**: an AI wants your OK (for example, to run a
+  command) or has a question. Click it to open that AI's chat, where you answer.
+- **Workflow question waits for you**: a stage is done and waits for your review. Click it to
+  open the review card.
+
+A stage that is still working shows there too, with the AI that runs it.
+
+Each review card starts with a **stage board**: every stage, the AI and model that runs it, and
+whether it is approved, waiting for your review, or not started. Below it are what the AI says it
+did and the files it made. Then pick:
 
 - **Approve**: hand its output to the next stage. You can edit its files first.
 - **Send back**: run the stage again with your note.
